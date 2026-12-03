@@ -207,6 +207,7 @@ function filterSalesForSeason(rawMap,sea){
     var sd=rawMap[key];
     if(sd.date<ps||sd.date>pe)return;
     if(seaStores&&seaStores.indexOf(sd.store)<0)return;
+    if(sea.excludeStores&&sea.excludeStores.indexOf(sd.store)>=0)return;
     // メニュー名正規化
     var filteredMenus={};
     Object.keys(sd.menus).forEach(function(mn){
@@ -650,6 +651,9 @@ function loadAll(){
   }).then(function(r){
     var raw=parseAllSalesRaw(r[0]),full={};
     r[1].forEach(function(t){Object.assign(full,parseCust(t,null));});
+    /* お客様数データが無い日付の販売数は注文率を歪めるため、お客様数の最終日までに揃える */
+    var maxC='';Object.keys(full).forEach(function(k){var d=k.split('|')[1];if(d>maxC)maxC=d;});
+    if(maxC)Object.keys(raw).forEach(function(k){if(raw[k].date>maxC)delete raw[k];});
     ALL_WK=[];
     SEASONS.forEach(function(sea){
       var cm=full;
